@@ -1,0 +1,30 @@
+name: Build installer
+
+on:
+  push:
+    branches: [ "**" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Run tests
+        run: dotnet test Sikirincot.sln -c Release
+
+      - name: Build MSI
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File build/build-msi.ps1
+
+      - name: Upload MSI
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sikirincot-msi
+          path: artifacts/*.msi
+          if-no-files-found: error

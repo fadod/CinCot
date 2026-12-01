@@ -39,6 +39,21 @@ public class AnnotationDocumentTests
     }
 }
 
+public class ExporterTests
+{
+    [Fact]
+    public void Stamp_time_changes_only_the_bottom_right_corner()
+    {
+        using var image = new Bitmap(400, 200, PixelFormat.Format24bppRgb);
+        using (var g = Graphics.FromImage(image)) g.Clear(Color.White);
+
+        Exporter.StampTime(image, new DateTime(2026, 12, 1, 9, 30, 0));
+
+        Assert.NotEqual(Color.White, image.GetPixel(392, 192));
+        Assert.Equal(Color.White, image.GetPixel(5, 5));
+    }
+}
+
 public class EffectsTests
 {
     private static Bitmap Gradient(int w, int h)

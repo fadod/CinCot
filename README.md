@@ -15,6 +15,7 @@ editor, and you don't save first.
 - **Annotate:** shapes (rectangle, ellipse, triangle, diamond, star), arrows, text, pen, and a
   highlighter that can snap to words. All have adjustable thickness, line styles and 10 colours.
 - **Editing:** unlimited undo/redo. Copy to the clipboard or save to PNG/JPG.
+- **Time stamp:** optional capture date and time printed in the bottom-right corner (on by default; turn off under Settings → Save → Stamp time on image).
 
 Built with C# .NET 8 (WinForms, Direct3D 11 via Vortice, Windows.Media.Ocr). It runs from the tray
 and needs Windows 10 1809 or later.

@@ -22,6 +22,30 @@ internal static class Exporter
         return result;
     }
 
+    /// <summary>Prints the capture time in the bottom-right corner of a bitmap.</summary>
+    public static void StampTime(Bitmap image, DateTime capturedAt)
+    {
+        using var g = Graphics.FromImage(image);
+        g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+        DrawTimeStamp(g, new Rectangle(0, 0, image.Width, image.Height), capturedAt);
+    }
+
+    /// <summary>Draws the capture time in the bottom-right corner of <paramref name="area"/>, on a translucent strip.</summary>
+    public static void DrawTimeStamp(Graphics g, Rectangle area, DateTime capturedAt)
+    {
+        string text = capturedAt.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+        float size = Math.Clamp(area.Height / 60f, 10f, 28f);
+        float margin = size * 0.5f;
+        using var font = new Font("Segoe UI", size, FontStyle.Bold, GraphicsUnit.Pixel);
+        var textSize = g.MeasureString(text, font);
+        float x = area.Right - textSize.Width - margin * 3;
+        float y = area.Bottom - textSize.Height - margin * 3;
+        using var background = new SolidBrush(Color.FromArgb(170, 0, 0, 0));
+        g.FillRectangle(background, x, y, textSize.Width + margin * 2, textSize.Height + margin * 2);
+        using var foreground = new SolidBrush(Color.White);
+        g.DrawString(text, font, foreground, x + margin, y + margin);
+    }
+
     /// <summary>
     /// Puts the image on the clipboard as a DIB and as PNG. Captures containing redactions are kept out
     /// of Windows clipboard history and cloud clipboard sync.
