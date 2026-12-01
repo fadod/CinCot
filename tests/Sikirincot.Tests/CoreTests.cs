@@ -49,8 +49,8 @@ public class ExporterTests
 
         Exporter.StampTime(image, new DateTime(2026, 12, 1, 9, 30, 0));
 
-        Assert.NotEqual(Color.White, image.GetPixel(392, 192));
-        Assert.Equal(Color.White, image.GetPixel(5, 5));
+        Assert.NotEqual(Color.White.ToArgb(), image.GetPixel(392, 192).ToArgb());
+        Assert.Equal(Color.White.ToArgb(), image.GetPixel(5, 5).ToArgb());
     }
 }
 
