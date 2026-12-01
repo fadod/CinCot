@@ -34,6 +34,7 @@ internal sealed class OverlayForm : Form
     private const string Hint = "Drag to select  ·  Click a window  ·  Hold B / X / R while dragging to start redacting  ·  Esc to cancel";
 
     private readonly AppSettings _settings;
+    private readonly DateTime _capturedAt = DateTime.Now;
     private readonly Toolbar _toolbar = new();
     private CaptureFrame? _frame;
     private DibBitmap? _dimmed;
@@ -453,6 +454,7 @@ internal sealed class OverlayForm : Form
             g.SetClip(sel);
             _doc.Render(g);
             _preview?.Render(g);
+            if (_settings.StampTime) Exporter.DrawTimeStamp(g, sel, _capturedAt);
             if (_textAt is not null && _preview is not null) DrawCaret(g, _preview.Bounds);
             DrawTextLayer(g);
             g.Restore(state);
@@ -1507,6 +1509,7 @@ internal sealed class OverlayForm : Form
         try
         {
             using var image = Exporter.Flatten(_frame.Image, _doc);
+            if (_settings.StampTime) Exporter.StampTime(image, _capturedAt);
             string? path = null;
             if (save) path = Exporter.Save(image, _settings);
             if (!save || _settings.CopyWhenSaving) Exporter.CopyToClipboard(image, _doc.HasRedactions);
