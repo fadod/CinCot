@@ -31,11 +31,14 @@ internal sealed class SettingsForm : Form
         };
         var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, AutoSize = true };
         var save = new Button { Text = "Save", DialogResult = DialogResult.OK, AutoSize = true };
+        // The form is shown with Show() (modeless), so DialogResult alone does not close it.
         save.Click += (_, _) =>
         {
             settings.CopyFrom(draft);
             settings.Save();
+            Close();
         };
+        cancel.Click += (_, _) => Close();
         buttons.Controls.Add(cancel);
         buttons.Controls.Add(save);
 
