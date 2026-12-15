@@ -175,9 +175,16 @@ internal sealed class TrayApp : ApplicationContext
             _settingsForm.Activate();
             return;
         }
-        _settingsForm = new SettingsForm(_settings);
-        _settingsForm.FormClosed += (_, _) => _settingsForm = null;
-        _settingsForm.Show();
+        using var form = new SettingsForm(_settings);
+        _settingsForm = form;
+        try
+        {
+            form.ShowDialog();
+        }
+        finally
+        {
+            _settingsForm = null;
+        }
     }
 
     private void OpenSaveFolder()
