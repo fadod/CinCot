@@ -15,7 +15,7 @@ editor, and you don't save first.
 - **Annotate:** shapes (rectangle, ellipse, triangle, diamond, star), arrows, text, pen, and a
   highlighter that can snap to words. All have adjustable thickness, line styles and 10 colours.
 - **Editing:** unlimited undo/redo. Copy to the clipboard or save to PNG/JPG.
-- **Time stamp:** optional capture date and time printed in the bottom-right corner (on by default; turn off under Settings → Save → Stamp time on image).
+- **Time stamp:** optional capture date and time printed in the bottom-right corner (on by default; switch it with the clock button on the toolbar or D, and the choice is remembered).
 
 Built with C# .NET 8 (WinForms, Direct3D 11 via Vortice, Windows.Media.Ocr). It runs from the tray
 and needs Windows 10 1809 or later.
@@ -41,6 +41,7 @@ and needs Windows 10 1809 or later.
 | Double-click a word (Select tool) | Select the whole line |
 | 1-9, 0 | Colour for shapes, arrows, pen, text and highlighter (or click the colour button for the palette) |
 | [ ] or - + (Shift = 5 px), scroll over toolbar, Ctrl + scroll | Line thickness, 1-30 px |
+| D | Time stamp on / off |
 | L | Cycle line style: solid, dashed, dotted, dash-dot (Shapes and Arrow) |
 | U again (Shapes tool) | Cycle shape: rectangle, rounded, ellipse, triangle, diamond, star |
 | G (Highlighter) | Toggle snap-to-text / freehand |
@@ -53,8 +54,8 @@ bind it to any launcher or mouse button too.
 ## Toolbar
 
 The toolbar has icons only; hover any icon to see its name and shortcut. The top row holds Select
-text, Blur, Pixelate, Redact, then Rect, Arrow, Text, Pen, Highlighter, Crop, then Undo/Redo, and
-finally Copy text, Copy image, Save and Close. The second row holds the colour button, which opens a
+text, Blur, Pixelate, Redact, then Rect, Arrow, Text, Pen, Highlighter, Crop, then Undo/Redo, the
+time stamp switch (clock), and finally Copy text, Copy image, Save and Close. The second row holds the colour button, which opens a
 palette pop-up, and the line thickness. It also shows the text-recognition status.
 
 ## Shapes

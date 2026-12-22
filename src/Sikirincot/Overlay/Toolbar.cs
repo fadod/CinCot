@@ -6,7 +6,7 @@ namespace Sikirincot.Overlay;
 /// <summary>Everything the toolbar shows that can change between frames.</summary>
 internal readonly record struct ToolbarState(
     ToolKind Tool, int ColorIndex, float StrokeWidth, LineStyle LineStyle, ArrowHeads Heads, ShapeKind Shape, bool HighlightSnap,
-    bool CanUndo, bool CanRedo, string Status, bool HasText);
+    bool CanUndo, bool CanRedo, string Status, bool HasText, bool StampTime);
 
 internal enum ToolbarPopup { None, Color, Shape }
 
@@ -20,7 +20,7 @@ internal sealed class Toolbar : IDisposable
 {
     internal enum Kind
     {
-        Tool, Undo, Redo, Copy, Save, Close, CopyText,
+        Tool, Undo, Redo, Copy, Save, Close, CopyText, TimeStamp,
         ColorPicker, Color, Thinner, Thicker, Thickness, Line, Heads, Shape, HighlightMode, Status,
     }
 
@@ -116,6 +116,8 @@ internal sealed class Toolbar : IDisposable
         Separator(y1);
         Add(Kind.Undo, Glyph.Undo, "Undo (Ctrl+Z)", bs, y1);
         Add(Kind.Redo, Glyph.Redo, "Redo (Ctrl+Y)", bs, y1);
+        Separator(y1);
+        Add(Kind.TimeStamp, Glyph.Clock, "Time stamp on/off (D)", bs, y1);
         Separator(y1);
         Add(Kind.CopyText, Glyph.CopyText, "Copy text (selected, or all if none)", bs, y1);
         Add(Kind.Copy, Glyph.Copy, "Copy image and close (Enter)", bs, y1);
@@ -282,6 +284,7 @@ internal sealed class Toolbar : IDisposable
                 Kind.Tool => b.Tool == state.Tool,
                 Kind.Heads => b.Index == (int)state.Heads,
                 Kind.Line => b.Index == (int)state.LineStyle,
+                Kind.TimeStamp => state.StampTime,
                 Kind.HighlightMode => (b.Index == 1) == state.HighlightSnap,
                 _ => false,
             };

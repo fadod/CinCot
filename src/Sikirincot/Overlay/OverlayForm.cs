@@ -34,7 +34,6 @@ internal sealed class OverlayForm : Form
     private const string Hint = "Drag to select  ·  Click a window  ·  Hold B / X / R while dragging to start redacting  ·  Esc to cancel";
 
     private readonly AppSettings _settings;
-    private readonly DateTime _capturedAt = DateTime.Now;
     private readonly Toolbar _toolbar = new();
     private CaptureFrame? _frame;
     private DibBitmap? _dimmed;
@@ -454,7 +453,7 @@ internal sealed class OverlayForm : Form
             g.SetClip(sel);
             _doc.Render(g);
             _preview?.Render(g);
-            if (_settings.StampTime) Exporter.DrawTimeStamp(g, sel, _capturedAt);
+            if (_settings.StampTime) Exporter.DrawTimeStamp(g, sel, _frame.CapturedAt);
             if (_textAt is not null && _preview is not null) DrawCaret(g, _preview.Bounds);
             DrawTextLayer(g);
             g.Restore(state);
@@ -475,7 +474,7 @@ internal sealed class OverlayForm : Form
         if (_phase == Phase.Editing && _doc is not null)
         {
             var state = new ToolbarState(_tool, _colorIndex, _strokeWidth, _lineStyle, _heads, _shape, _highlightSnap,
-                _doc.CanUndo, _doc.CanRedo, OcrStatusText(), HasText);
+                _doc.CanUndo, _doc.CanRedo, OcrStatusText(), HasText, _settings.StampTime);
             _toolbar.Paint(g, state, Palette, _hoverButton);
             if (_toast is not null)
             {
@@ -1076,6 +1075,7 @@ internal sealed class OverlayForm : Form
             case Toolbar.Kind.Tool: SetPopup(ToolbarPopup.None); SetTool(button.Tool); break;
             case Toolbar.Kind.Undo: Undo(); break;
             case Toolbar.Kind.Redo: Redo(); break;
+            case Toolbar.Kind.TimeStamp: ToggleTimeStamp(); break;
             case Toolbar.Kind.Copy: Export(save: false); break;
             case Toolbar.Kind.CopyText: CopyText(); break;
             case Toolbar.Kind.Save: Export(save: true); break;
@@ -1093,6 +1093,22 @@ internal sealed class OverlayForm : Form
             case Toolbar.Kind.HighlightMode: _highlightSnap = button.Index == 1; RefreshDynamic(); break;
             case Toolbar.Kind.Close: Finish(OverlayOutcome.Cancelled); break;
         }
+    }
+
+    /// <summary>Shows or hides the time stamp and remembers the choice for the next capture.</summary>
+    private void ToggleTimeStamp()
+    {
+        _settings.StampTime = !_settings.StampTime;
+        try
+        {
+            _settings.Save();
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex);
+        }
+        ShowToast(_settings.StampTime ? "Time stamp on" : "Time stamp off");
+        Invalidate();
     }
 
     protected override void OnKeyDown(KeyEventArgs e)
@@ -1177,6 +1193,9 @@ internal sealed class OverlayForm : Form
             case Keys.G when editing && !e.Control && _tool == ToolKind.Highlight:
                 _highlightSnap = !_highlightSnap;
                 ShowToast(_highlightSnap ? "Highlighter snaps to text" : "Freehand highlighter");
+                break;
+            case Keys.D when editing && !e.Control && !e.Alt:
+                ToggleTimeStamp();
                 break;
             case Keys.L when editing && !e.Control:
                 _lineStyle = (LineStyle)(((int)_lineStyle + 1) % 4);
@@ -1509,9 +1528,9 @@ internal sealed class OverlayForm : Form
         try
         {
             using var image = Exporter.Flatten(_frame.Image, _doc);
-            if (_settings.StampTime) Exporter.StampTime(image, _capturedAt);
+            if (_settings.StampTime) Exporter.StampTime(image, _frame.CapturedAt);
             string? path = null;
-            if (save) path = Exporter.Save(image, _settings);
+            if (save) path = Exporter.Save(image, _settings, _frame.CapturedAt);
             if (!save || _settings.CopyWhenSaving) Exporter.CopyToClipboard(image, _doc.HasRedactions);
             Finish(save ? OverlayOutcome.Saved : OverlayOutcome.Copied, path);
         }

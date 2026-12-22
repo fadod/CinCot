@@ -28,6 +28,7 @@ internal static class ScreenCapture
             }
         }
 
+        var capturedAt = DateTime.Now;
         var pixels = new DibBitmap(virtualBounds.Width, virtualBounds.Height);
         bool viaDxgi = false;
         try
@@ -60,7 +61,7 @@ internal static class ScreenCapture
             return new MonitorInfo(b, scale);
         }).ToList();
 
-        return new CaptureFrame(pixels, virtualBounds, windows, monitors, foregroundBounds);
+        return new CaptureFrame(pixels, virtualBounds, windows, monitors, foregroundBounds, capturedAt);
     }
 
     private static List<Rectangle> VisibleWindows(Rectangle virtualBounds)

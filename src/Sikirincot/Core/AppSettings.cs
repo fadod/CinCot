@@ -33,7 +33,8 @@ public sealed class AppSettings
     [Category("Save"), DisplayName("Also copy when saving")]
     public bool CopyWhenSaving { get; set; } = true;
 
-    [Category("Save"), DisplayName("Stamp time on image"), Description("Print the capture date and time in the bottom-right corner of saved and copied images.")]
+    /// <summary>Print the capture time on the image. Switched from the capture toolbar, not the settings window.</summary>
+    [Browsable(false)]
     public bool StampTime { get; set; } = true;
 
     [Category("Capture"), DisplayName("Dim outside selection (%)"), Description("0-90.")]

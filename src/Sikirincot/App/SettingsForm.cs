@@ -34,6 +34,7 @@ internal sealed class SettingsForm : Form
         // The form is shown with Show() (modeless), so DialogResult alone does not close it.
         save.Click += (_, _) =>
         {
+            draft.StampTime = settings.StampTime; // switched from the capture toolbar, possibly while this window was open
             settings.CopyFrom(draft);
             settings.Save();
             Close();

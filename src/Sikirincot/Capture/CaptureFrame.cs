@@ -12,13 +12,14 @@ internal readonly record struct MonitorInfo(Rectangle Bounds, float Scale);
 internal sealed class CaptureFrame : IDisposable
 {
     public CaptureFrame(DibBitmap pixels, Rectangle virtualBounds, IReadOnlyList<Rectangle> windows,
-        IReadOnlyList<MonitorInfo> monitors, Rectangle? foregroundBounds)
+        IReadOnlyList<MonitorInfo> monitors, Rectangle? foregroundBounds, DateTime capturedAt)
     {
         Pixels = pixels;
         VirtualBounds = virtualBounds;
         Windows = windows;
         Monitors = monitors;
         ForegroundBounds = foregroundBounds;
+        CapturedAt = capturedAt;
     }
 
     public DibBitmap Pixels { get; }
@@ -27,6 +28,10 @@ internal sealed class CaptureFrame : IDisposable
     public IReadOnlyList<Rectangle> Windows { get; }
     public IReadOnlyList<MonitorInfo> Monitors { get; }
     public Rectangle? ForegroundBounds { get; }
+
+    /// <summary>Local time the screen was frozen; used for the time stamp and the file name.</summary>
+    public DateTime CapturedAt { get; }
+
     public Rectangle Bounds => new(Point.Empty, Image.Size);
 
     /// <summary>The topmost visible window under a point, or null over the bare desktop.</summary>
