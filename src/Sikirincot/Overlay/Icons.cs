@@ -7,7 +7,7 @@ internal enum Glyph
     SelectText, Blur, Pixelate, Redact, Rect, Arrow, Text, Pen, Highlight, Crop,
     Undo, Redo, CopyText, Copy, Save, Close, Minus, Plus,
     HeadEnd, HeadBoth, HeadNone, Square, Rounded, Chevron,
-    Ellipse, Triangle, Diamond, Star, Freehand, SnapText,
+    Ellipse, Triangle, Diamond, Star, Freehand, SnapText, Clock,
 }
 
 /// <summary>
@@ -188,6 +188,11 @@ internal static class Icons
                 g.DrawPolygon(pen, Core.RectAnnotation.Outline(shape, frame));
                 break;
             }
+
+            case Glyph.Clock:
+                g.DrawEllipse(pen, 3.5f, 3.5f, 17f, 17f);
+                g.DrawLines(pen, new[] { new PointF(12, 7.5f), new PointF(12, 12), new PointF(15.5f, 14) });
+                break;
 
             case Glyph.Freehand:
                 if (darkMark)

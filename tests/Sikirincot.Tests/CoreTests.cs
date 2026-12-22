@@ -1,4 +1,5 @@
 using System.Drawing.Imaging;
+using Sikirincot.Capture;
 using Sikirincot.Core;
 using Sikirincot.Export;
 using Sikirincot.Overlay;
@@ -51,6 +52,38 @@ public class ExporterTests
 
         Assert.NotEqual(Color.White.ToArgb(), image.GetPixel(392, 192).ToArgb());
         Assert.Equal(Color.White.ToArgb(), image.GetPixel(5, 5).ToArgb());
+    }
+}
+
+public class CaptureTimeTests
+{
+    [Fact]
+    public void Every_capture_carries_its_own_time()
+    {
+        // The overlay is reused for every capture, so the time must come from the frame, not from app start.
+        for (int i = 0; i < 2; i++)
+        {
+            var before = DateTime.Now;
+            using var frame = ScreenCapture.Capture(null);
+            Assert.InRange(frame.CapturedAt, before, DateTime.Now);
+            Thread.Sleep(20);
+        }
+    }
+
+    [Fact]
+    public void Saved_file_name_uses_the_capture_time()
+    {
+        var folder = Directory.CreateTempSubdirectory("sikirincot").FullName;
+        try
+        {
+            using var image = new Bitmap(20, 20, PixelFormat.Format24bppRgb);
+            var path = Exporter.Save(image, new AppSettings { SaveFolder = folder }, new DateTime(2026, 12, 22, 23, 59, 58));
+            Assert.Equal("Sikirincot_2026-12-22_23-59-58.png", Path.GetFileName(path));
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
     }
 }
 
@@ -185,6 +218,7 @@ public class ToolbarTests
         toolbar.Layout(new Rectangle(0, 0, 900, 500), monitor, 1f, ToolKind.Highlight);
         Assert.Equal(2, toolbar.Buttons.Count(b => b.Kind == Toolbar.Kind.HighlightMode));
         Assert.Equal(14, toolbar.Buttons.Count(b => b.Kind is Toolbar.Kind.Tool or Toolbar.Kind.Undo or Toolbar.Kind.Copy or Toolbar.Kind.Save or Toolbar.Kind.CopyText));
+        Assert.Single(toolbar.Buttons, b => b.Kind == Toolbar.Kind.TimeStamp);
         Assert.Single(toolbar.Buttons, b => b.Kind == Toolbar.Kind.ColorPicker);
         Assert.DoesNotContain(toolbar.Buttons, b => b.Kind == Toolbar.Kind.Color);
     }

@@ -66,7 +66,7 @@ internal static class Exporter
     }
 
     /// <summary>Saves to the configured folder and returns the full path.</summary>
-    public static string Save(Bitmap image, AppSettings settings)
+    public static string Save(Bitmap image, AppSettings settings, DateTime capturedAt)
     {
         var folder = Environment.ExpandEnvironmentVariables(settings.SaveFolder);
         Directory.CreateDirectory(folder);
@@ -74,11 +74,11 @@ internal static class Exporter
         string name;
         try
         {
-            name = string.Format(CultureInfo.InvariantCulture, settings.FileNamePattern, DateTime.Now);
+            name = string.Format(CultureInfo.InvariantCulture, settings.FileNamePattern, capturedAt);
         }
         catch (FormatException)
         {
-            name = $"Sikirincot_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}";
+            name = $"Sikirincot_{capturedAt:yyyy-MM-dd_HH-mm-ss}";
         }
         foreach (char c in Path.GetInvalidFileNameChars()) name = name.Replace(c, '_');
 
